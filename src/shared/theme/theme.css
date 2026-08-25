@@ -1,0 +1,91 @@
+:root {
+  /* Color Palette - Deep Clinical Tech */
+  --bg-dark: #0b0f19;
+  --bg-card: #131b2e;
+  --bg-card-hover: #1a243d;
+  --bg-card-subtle: #0f1626;
+  --bg-input: #1b2640;
+  
+  --border-color: #233152;
+  --border-highlight: #3b82f6;
+
+  /* Typography */
+  --font-main: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Accents & Brand */
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-indigo: #6366f1;
+  --accent-glow: rgba(59, 130, 246, 0.25);
+
+  /* Status & Score Risk Bands */
+  --band-green: #10b981;
+  --band-green-bg: rgba(16, 185, 129, 0.12);
+  --band-green-border: rgba(16, 185, 129, 0.3);
+
+  --band-amber: #f59e0b;
+  --band-amber-bg: rgba(245, 158, 11, 0.12);
+  --band-amber-border: rgba(245, 158, 11, 0.3);
+
+  --band-red: #ef4444;
+  --band-red-bg: rgba(239, 68, 68, 0.12);
+  --band-red-border: rgba(239, 68, 68, 0.3);
+
+  --status-pending: #64748b;
+  --status-progress: #3b82f6;
+
+  /* Layout & Geometry */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.37);
+  --shadow-glow: 0 0 20px rgba(6, 182, 212, 0.2);
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Helper Utilities */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-not-started {
+  background: rgba(100, 116, 139, 0.2);
+  color: var(--text-secondary);
+  border: 1px solid rgba(100, 116, 139, 0.4);
+}
+
+.badge-in-progress {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.badge-complete {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--band-green);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
