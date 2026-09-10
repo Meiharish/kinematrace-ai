@@ -5,7 +5,13 @@ import { TASK_METADATA, VALID_TASK_IDS } from '../shared/schema/testResult.schem
 import { TestPageLayout } from '../shared/components/TestPageLayout.jsx';
 import { VideoUploadBox } from '../shared/components/VideoUploadBox.jsx';
 import { ResultCard } from '../shared/components/ResultCard.jsx';
-import { AlertCircle, UserCheck, Play, CheckCircle } from 'lucide-react';
+import {
+  LandmarkOverlayPlayer,
+  HAND_CONNECTIONS,
+  POSE_CONNECTIONS,
+  generateSampleLandmarkFrames
+} from '../shared/components/LandmarkOverlayPlayer.jsx';
+import { AlertCircle, UserCheck, Play, CheckCircle, Video } from 'lucide-react';
 
 export function TestStubPage() {
   const { taskId } = useParams();
@@ -24,6 +30,8 @@ export function TestStubPage() {
   const currentResult = getTestResult(taskId);
   const [simulatedScore, setSimulatedScore] = useState(currentResult?.score || 85);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState('');
+  const [uploadedVideoUrl, setUploadedVideoUrl] = useState(null);
+  const [landmarkData, setLandmarkData] = useState([]);
 
   if (!isValidTask) {
     return (
@@ -45,6 +53,14 @@ export function TestStubPage() {
 
   // Handle uploaded video completion
   const handleUploadComplete = (fileInfo) => {
+    // Generate synthetic landmark overlay frames for player preview
+    const sampleFrames = generateSampleLandmarkFrames(12, 30);
+    setLandmarkData(sampleFrames);
+
+    if (fileInfo?.simulatedUrl) {
+      setUploadedVideoUrl(fileInfo.simulatedUrl);
+    }
+
     // Generate simulated result object matching exact schema contract
     const resultObject = {
       taskId: taskId,
@@ -56,19 +72,22 @@ export function TestStubPage() {
         kinematicFatigueIndex: (Math.random() * 15).toFixed(1),
         fileName: fileInfo.name
       },
-      videoRef: fileInfo.name,
+      videoRef: fileInfo.name, // Lightweight string reference ONLY
       completedAt: Date.now()
     };
 
     const res = saveTestResult(taskId, resultObject);
     if (res.success) {
-      setSaveSuccessMsg('Video analysis saved to testResultsStore!');
+      setSaveSuccessMsg('Video analysis & kinematic landmarks saved to testResultsStore!');
       setTimeout(() => setSaveSuccessMsg(''), 4000);
     }
   };
 
   // Handle manual score save (for developer testing)
   const handleManualSave = () => {
+    const sampleFrames = generateSampleLandmarkFrames(10, 30);
+    setLandmarkData(sampleFrames);
+
     const resultObject = {
       taskId: taskId,
       status: 'complete',
@@ -112,8 +131,22 @@ export function TestStubPage() {
 
   /* ---------------- SECTION 2: UPLOAD AREA ---------------- */
   const uploadAreaSection = (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <VideoUploadBox onUploadComplete={handleUploadComplete} />
+
+      {/* Render LandmarkOverlayPlayer when a video URL is active */}
+      {uploadedVideoUrl && (
+        <div style={{ marginTop: '1rem' }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-cyan)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Video size={16} /> Kinematic Landmark Overlay Player Preview
+          </div>
+          <LandmarkOverlayPlayer
+            videoUrl={uploadedVideoUrl}
+            landmarkFrames={landmarkData}
+            connections={taskId === 'gait-turning' ? POSE_CONNECTIONS : HAND_CONNECTIONS}
+          />
+        </div>
+      )}
     </div>
   );
 
@@ -121,7 +154,7 @@ export function TestStubPage() {
   const resultAreaSection = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       
-      {/* Requirement 7 Teammate Stub Notice */}
+      {/* Teammate Stub Notice */}
       <div
         style={{
           background: 'rgba(59, 130, 246, 0.1)',
@@ -139,7 +172,7 @@ export function TestStubPage() {
             Module coming soon — built by [{meta.teammate}]
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            This contract stub is active and saving real state. Once [{meta.teammate}] completes the computer-vision algorithm, it will plug directly into this layout.
+            This contract stub is active and saving real state. [{meta.teammate}] can pass per-frame landmark arrays into <code>&lt;LandmarkOverlayPlayer /&gt;</code> to display real-time skeleton playback.
           </div>
         </div>
       </div>
@@ -154,7 +187,7 @@ export function TestStubPage() {
         </div>
       )}
 
-      {/* Developer Contract Sandbox Sandbox Bar */}
+      {/* Developer Contract Sandbox Bar */}
       <div style={{ background: 'var(--bg-card-subtle)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px dotted var(--accent-cyan)' }}>
         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-cyan)', textTransform: 'uppercase', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Play size={14} /> Developer Contract Testing Sandbox
